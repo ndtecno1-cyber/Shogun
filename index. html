@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shogun — James Clavell</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Noto+Serif+JP:wght@300;400;700;900&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-dark: #1c1814;
+    --bg-ink: #0f0d0a;
+    --scroll-bg: #d9c9a8;
+    --scroll-bg2: #c4b08a;
+    --scroll-dark: #a89270;
+    --ink-black: #2a2420;
+    --red-seal: #8b1a1a;
+    --red-bright: #a52a2a;
+    --text-dark: #2a2420;
+    --text-muted: #6b5d4f;
+    --gold: #8b7355;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Noto Serif', serif;
+    background: var(--bg-ink);
+    color: var(--text-dark);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background:
+      radial-gradient(ellipse 600px 400px at 15% 20%, rgba(30,25,20,0.9) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 500px at 85% 80%, rgba(20,15,10,0.95) 0%, transparent 70%),
+      radial-gradient(ellipse 300px 300px at 50% 50%, rgba(40,30,20,0.5) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ink-blot {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(2px);
+  }
+
+  .ink-blot-1 {
+    width: 400px; height: 350px;
+    top: -100px; right: -80px;
+    background: radial-gradient(ellipse, rgba(20,15,10,0.7) 0%, rgba(30,25,20,0.3) 40%, transparent 70%);
+  }
+
+  .ink-blot-2 {
+    width: 350px; height: 400px;
+    bottom: -120px; left: -60px;
+    background: radial-gradient(ellipse, rgba(15,12,8,0.8) 0%, rgba(25,20,15,0.3) 40%, transparent 70%);
+  }
+
+  .ink-blot-3 {
+    width: 200px; height: 180px;
+    top: 40%; left: 5%;
+    background: radial-gradient(ellipse, rgba(25,20,15,0.4) 0%, transparent 70%);
+  }
+
+  .ink-blot-4 {
+    width: 250px; height: 200px;
+    bottom: 20%; right: 8%;
+    background: radial-gradient(ellipse, rgba(20,15,10,0.5) 0%, transparent 70%);
+  }
+
+  .presentation {
+    width: 100vw; height: 100vh;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 60px;
+    opacity: 0;
+    transform: translateX(50px) scale(0.97);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+    pointer-events: none;
+    overflow-y: auto;
+  }
+
+  .slide.active {
+    opacity: 1 !important;
+    transform: translateX(0) scale(1) !important;
+    pointer-events: all;
+  }
+
+  .slide-title {
+    background:
+      radial-gradient(ellipse at 30% 40%, rgba(139,26,26,0.08) 0%, transparent 50%),
+      var(--bg-ink);
+  }
+
+  .title-bg-kanji {
+    position: absolute;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 30vw;
+    font-weight: 900;
+    color: rgba(217,201,168,0.03);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .title-content {
+    text-align: center;
+    z-index: 1;
+    position: relative;
+    max-width: 700px;
+  }
+
+  .title-seal {
+    width: 90px; height: 90px;
+    border: 3px solid var(--red-seal);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.8rem;
+    color: var(--red-seal);
+    font-weight: 900;
+    transform: rotate(-8deg);
+    background: rgba(139,26,26,0.06);
+    box-shadow: 0 0 30px rgba(139,26,26,0.15);
+  }
+
+  .title-kanji-top {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.2rem;
+    color: var(--scroll-bg2);
+    letter-spacing: 0.8rem;
+    margin-bottom: 10px;
+    font-weight: 300;
+  }
+
+  .title-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 6rem;
+    font-weight: 900;
+    letter-spacing: 0.4rem;
+    color: var(--scroll-bg);
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 15px;
+    text-shadow: 0 0 60px rgba(217,201,168,0.15);
+  }
+
+  .title-divider {
+    width: 180px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 20px auto;
+    position: relative;
+  }
+
+  .title-divider::before {
+    content: '◆';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--red-seal);
+    font-size: 0.7rem;
+    background: var(--bg-ink);
+    padding: 0 12px;
+  }
+
+  .title-author {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: var(--scroll-bg2);
+    letter-spacing: 0.3rem;
+    font-style: italic;
+  }
+
+  .title-sub {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 25px;
+    letter-spacing: 0.2rem;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 35px; left: 50%;
+    transform: translateX(-50%);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.15rem;
+    animation: pulse 2.5s ease-in-out infinite;
+    z-index: 1;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.7; }
+  }
+
+  .slide-content {
+    align-items: center;
+    justify-content: center;
+    padding: 30px 40px;
+  }
+
+  .scroll-card {
+    max-width: 850px;
+    width: 100%;
+    background: var(--scroll-bg);
+    background-image:
+      linear-gradient(180deg, rgba(168,146,112,0.4) 0%, transparent 8%, transparent 92%, rgba(168,146,112,0.4) 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23p)' opacity='0.1'/%3E%3C/svg%3E");
+    padding: 50px 60px 60px;
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(139,115,85,0.4),
+      0 0 0 6px rgba(26,22,18,0.6),
+      0 0 0 7px rgba(139,115,85,0.3),
+      0 25px 70px rgba(0,0,0,0.7);
+  }
+
+  .scroll-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(139,115,85,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(139,115,85,0.15) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .roller {
+    position: absolute;
+    left: -20px; right: -20px;
+    height: 24px;
+    background: linear-gradient(180deg, #4a3f35, #1a1612 40%, #1a1612 60%, #4a3f35);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+
+  .roller::before, .roller::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px; height: 14px;
+    background: radial-gradient(circle, #6b5d4f, #2a2420);
+    border-radius: 50%;
+    border: 1px solid #8b7355;
+  }
+
+  .roller::before { left: -7px; }
+  .roller::after { right: -7px; }
+
+  .roller-top { top: -12px; }
+  .roller-bottom { bottom: -12px; }
+
+  .slide-number {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.75rem;
+    color: var(--red-seal);
+    letter-spacing: 0.25rem;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .slide-number::before {
+    content: '';
+    width: 35px; height: 1px;
+    background: var(--red-seal);
+  }
+
+  .slide-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--ink-black);
+    margin-bottom: 4px;
+    line-height: 1.15;
+    position: relative;
+    z-index: 1;
+  }
+
+  .slide-heading-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.95rem;
+    color: var(--red-seal);
+    letter-spacing: 0.25rem;
+    margin-bottom: 18px;
+    font-weight: 400;
+    position: relative;
+    z-index: 1;
+  }
+
+  .heading-line {
+    width: 50px; height: 2px;
+    background: var(--red-seal);
+    margin-bottom: 22px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .heading-line::after {
+    content: '';
+    position: absolute;
+    right: -12px; top: -3px;
+    width: 8px; height: 8px;
+    background: var(--red-seal);
+    transform: rotate(45deg);
+  }
+
+  .slide-text {
+    font-family: 'Noto Serif', serif;
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--text-dark);
+    font-weight: 400;
+    position: relative;
+    z-index: 1;
+  }
+
+  .slide-text strong {
+    color: var(--ink-black);
+    font-weight: 700;
+  }
+
+  .slide-text em {
+    color: var(--red-seal);
+    font-style: italic;
+  }
+
+  .slide-text ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 8px;
+  }
+
+  .slide-text ul li {
+    padding: 7px 0 7px 22px;
+    position: relative;
+    border-bottom: 1px dashed rgba(42,36,32,0.12);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .slide-text ul li:last-child {
+    border-bottom: none;
+  }
+
+  .slide-text ul li::before {
+    content: '❖';
+    position: absolute;
+    left: 0;
+    color: var(--red-seal);
+    font-size: 0.8rem;
+  }
+
+  .highlight-box {
+    background: rgba(139,26,26,0.07);
+    border-left: 3px solid var(--red-seal);
+    padding: 15px 20px;
+    margin: 18px 0 0;
+    font-style: italic;
+    color: var(--ink-black);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .highlight-box::before {
+    content: '"';
+    position: absolute;
+    top: -8px; left: 8px;
+    font-size: 2.5rem;
+    color: var(--red-seal);
+    opacity: 0.25;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .scroll-seal {
+    position: absolute;
+    bottom: 25px; right: 35px;
+    width: 55px; height: 55px;
+    border: 2px solid var(--red-seal);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    color: var(--red-seal);
+    font-weight: 900;
+    transform: rotate(12deg);
+    opacity: 0.5;
+    z-index: 1;
+  }
+
+  .geisha-deco {
+    position: absolute;
+    z-index: 0;
+    opacity: 0.08;
+    pointer-events: none;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15rem;
+    color: var(--ink-black);
+    font-weight: 900;
+  }
+
+  .geisha-deco-left {
+    top: 10%; left: -30px;
+    transform: rotate(-10deg);
+  }
+
+  .geisha-deco-right {
+    bottom: 5%; right: -20px;
+    transform: rotate(8deg);
+  }
+
+  .slide-video {
+    justify-content: center;
+  }
+
+  .video-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 75%;
+    max-width: 850px;
+    text-align: center;
+  }
+
+  .video-wrapper h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+    color: var(--scroll-bg);
+  }
+
+  .video-wrapper .jp-sub {
+    font-family: 'Noto Serif JP', serif;
+    color: var(--red-seal);
+    font-size: 0.95rem;
+    letter-spacing: 0.25rem;
+    margin-bottom: 25px;
+  }
+
+  .video-container {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    border: 3px solid var(--scroll-dark);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  }
+
+  .video-container video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+
+  .video-placeholder {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--scroll-dark);
+    font-size: 1rem;
+    gap: 15px;
+    background: linear-gradient(135deg, #1a1612, #2a2420);
+  }
+
+  .play-icon {
+    width: 75px; height: 75px;
+    border: 2px solid var(--red-seal);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: var(--red-seal);
+    transition: all 0.3s;
+    cursor: pointer;
+    background: rgba(139,26,26,0.1);
+  }
+
+  .play-icon:hover {
+    background: var(--red-seal);
+    color: var(--scroll-bg);
+    transform: scale(1.1);
+  }
+
+  .nav-controls {
+    position: fixed;
+    bottom: 25px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    width: 46px; height: 46px;
+    border: 1px solid var(--scroll-dark);
+    background: rgba(15,13,10,0.95);
+    color: var(--scroll-bg);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    font-family: 'Noto Serif', serif;
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: var(--red-seal);
+    border-color: var(--red-seal);
+    color: var(--scroll-bg);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+
+  .slide-counter {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1rem;
+    min-width: 55px;
+    text-align: center;
+  }
+
+  .slide-counter span {
+    color: var(--scroll-bg);
+  }
+
+  .menu-btn {
+    position: fixed;
+    top: 25px; right: 25px;
+    z-index: 200;
+    width: 42px; height: 42px;
+    border: 1px solid var(--scroll-dark);
+    background: rgba(15,13,10,0.9);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+  }
+
+  .menu-btn:hover {
+    border-color: var(--red-seal);
+    background: rgba(139,26,26,0.2);
+  }
+
+  .menu-btn span {
+    display: block;
+    width: 20px; height: 1.5px;
+    background: var(--scroll-bg);
+    transition: all 0.3s;
+  }
+
+  .menu-btn.open span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+  .menu-btn.open span:nth-child(2) { opacity: 0; }
+  .menu-btn.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+  .menu-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 150;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+    backdrop-filter: blur(5px);
+  }
+
+  .menu-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .menu-panel {
+    position: fixed;
+    top: 0; right: -400px;
+    width: 380px; height: 100%;
+    background: var(--scroll-bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23p)' opacity='0.1'/%3E%3C/svg%3E");
+    border-left: 3px solid var(--red-seal);
+    z-index: 160;
+    transition: right 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+    padding: 70px 25px 25px;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.6);
+  }
+
+  .menu-panel.open { right: 0; }
+
+  .menu-panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--ink-black);
+    margin-bottom: 4px;
+  }
+
+  .menu-panel .menu-sub {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.75rem;
+    color: var(--red-seal);
+    letter-spacing: 0.15rem;
+    margin-bottom: 25px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--red-seal);
+  }
+
+  .menu-list { list-style: none; }
+
+  .menu-list li {
+    border-bottom: 1px solid rgba(42,36,32,0.12);
+  }
+
+  .menu-list li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 5px;
+    text-decoration: none;
+    color: var(--text-dark);
+    font-family: 'Noto Serif', serif;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .menu-list li a:hover {
+    color: var(--red-seal);
+    padding-left: 12px;
+  }
+
+  .menu-list li a .num {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.75rem;
+    color: var(--red-seal);
+    min-width: 24px;
+  }
+
+  .menu-list li a.active-link {
+    color: var(--red-seal);
+    font-weight: 700;
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--red-seal), var(--red-bright));
+    z-index: 300;
+    transition: width 0.5s ease;
+  }
+
+  @media (max-width: 768px) {
+    .slide { padding: 25px 15px; }
+    .scroll-card { padding: 35px 25px 45px; }
+    .title-main { font-size: 3rem; letter-spacing: 0.15rem; }
+    .title-kanji-top { font-size: 0.9rem; letter-spacing: 0.4rem; }
+    .slide-heading { font-size: 1.7rem; }
+    .slide-text { font-size: 0.95rem; }
+    .menu-panel { width: 100%; right: -100%; }
+    .video-wrapper { width: 92%; }
+  }
+
+  .slide::-webkit-scrollbar,
+  .menu-panel::-webkit-scrollbar { width: 3px; }
+  .slide::-webkit-scrollbar-track,
+  .menu-panel::-webkit-scrollbar-track { background: transparent; }
+  .slide::-webkit-scrollbar-thumb,
+  .menu-panel::-webkit-scrollbar-thumb { background: var(--red-seal); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="ink-blot ink-blot-1"></div>
+<div class="ink-blot ink-blot-2"></div>
+<div class="ink-blot ink-blot-3"></div>
+<div class="ink-blot ink-blot-4"></div>
+
+<button class="menu-btn" id="menuBtn" aria-label="Menu">
+  <span></span><span></span><span></span>
+</button>
+
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<div class="menu-panel" id="menuPanel">
+  <h3>Contents</h3>
+  <div class="menu-sub">目次 — Table of Contents</div>
+  <ul class="menu-list" id="menuList">
+    <li><a data-slide="0"><span class="num">壱</span> Title</a></li>
+    <li><a data-slide="1"><span class="num">壱</span> Introduction</a></li>
+    <li><a data-slide="2"><span class="num">弐</span> Time & Place</a></li>
+    <li><a data-slide="3"><span class="num">参</span> Plot</a></li>
+    <li><a data-slide="4"><span class="num">肆</span> Structure</a></li>
+    <li><a data-slide="5"><span class="num">伍</span> Characters</a></li>
+    <li><a data-slide="6"><span class="num">陸</span> Conflicts</a></li>
+    <li><a data-slide="7"><span class="num">柒</span> Problems</a></li>
+    <li><a data-slide="8"><span class="num">捌</span> Theme</a></li>
+    <li><a data-slide="9"><span class="num">玖</span> Title</a></li>
+    <li><a data-slide="10"><span class="num">拾</span> Conclusion</a></li>
+    <li><a data-slide="11"><span class="num">終</span> Trailer</a></li>
+  </ul>
+</div>
+
+<div class="presentation" id="presentation">
+
+  <!-- TITLE -->
+  <div class="slide slide-title active" data-index="0">
+    <div class="title-bg-kanji">将軍</div>
+    <div class="title-content">
+      <div class="title-seal">将</div>
+      <div class="title-kanji-top">シ ョ ー ガ ン</div>
+      <h1 class="title-main">Shogun</h1>
+      <div class="title-divider"></div>
+      <div class="title-author">by James Clavell</div>
+      <div class="title-sub">A Literary Analysis · 文学分析</div>
+    </div>
+    <div class="scroll-hint">▼ Navigate with arrows</div>
+  </div>
+
+  <!-- 1. INTRODUCTION -->
+  <div class="slide slide-content" data-index="1">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-left">芸</div>
+      <div class="slide-number">Chapter I</div>
+      <h2 class="slide-heading">Introduction</h2>
+      <div class="slide-heading-jp">はじめに</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        <strong>Shogun</strong> is a historical novel by <em>James Clavell</em>. The work has earned worldwide acclaim for its <strong>meticulous historical research</strong> and extraordinary narrative power depicting feudal Japan.
+      </div>
+      <div class="scroll-seal">将軍</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 2. TIME AND PLACE -->
+  <div class="slide slide-content" data-index="2">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-right">時</div>
+      <div class="slide-number">Chapter II</div>
+      <h2 class="slide-heading">Time and Place</h2>
+      <div class="slide-heading-jp">時と場所</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        The year is <strong>1600</strong> — a pivotal moment in Japanese history following the death of the Taiko. The setting stretches from the Pacific coast to the village of <em>Anjiro</em> and the imposing <strong>Osaka Castle</strong>.
+      </div>
+      <div class="scroll-seal">時</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 3. PLOT -->
+  <div class="slide slide-content" data-index="3">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-left">武</div>
+      <div class="slide-number">Chapter III</div>
+      <h2 class="slide-heading">Plot</h2>
+      <div class="slide-heading-jp">あらすじ</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        English pilot <strong>John Blackthorne</strong> survives a shipwreck off the coast of Japan. Captured by samurai, he is brought before <strong>Lord Toranaga</strong>. Through knowledge and bravery, Blackthorne earns samurai rank and helps Toranaga execute a daring escape from Osaka.
+      </div>
+      <div class="scroll-seal">武</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 4. STRUCTURE -->
+  <div class="slide slide-content" data-index="4">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-right">構</div>
+      <div class="slide-number">Chapter IV</div>
+      <h2 class="slide-heading">Structure</h2>
+      <div class="slide-heading-jp">構成</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        <ul>
+          <li><strong>Exposition:</strong> The arrival of the ship and Blackthorne's clash with Japanese customs.</li>
+          <li><strong>Climax:</strong> The escape from Osaka Castle — Blackthorne feigns madness and pilots a galley through the blockade.</li>
+          <li><strong>Outcome:</strong> Blackthorne's rebirth as a samurai and Toranaga's strategic retreat.</li>
+        </ul>
+      </div>
+      <div class="scroll-seal">構</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 5. CHARACTERS -->
+  <div class="slide slide-content" data-index="5">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-left">人</div>
+      <div class="slide-number">Chapter V</div>
+      <h2 class="slide-heading">Characters</h2>
+      <div class="slide-heading-jp">登場人物</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        <ul>
+          <li><strong>John Blackthorne</strong> — evolves from a prejudiced outsider into a respected samurai.</li>
+          <li><strong>Yoshi Toranaga</strong> — a wise and powerful leader hiding complex calculations behind calm patience.</li>
+          <li><strong>Toda Mariko</strong> — transforms from a dutiful wife into a courageous woman who shapes history.</li>
+        </ul>
+      </div>
+      <div class="scroll-seal">人</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 6. CONFLICTS -->
+  <div class="slide slide-content" data-index="6">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-right">対</div>
+      <div class="slide-number">Chapter VI</div>
+      <h2 class="slide-heading">Conflicts</h2>
+      <div class="slide-heading-jp">対立</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        <ul>
+          <li><strong>Internal:</strong> Blackthorne struggles with his European prejudices as he grows to admire the Japanese way of life.</li>
+          <li><strong>External:</strong> The deadly political struggle between <em>Toranaga</em> and <em>Ishido</em> for control of Japan.</li>
+        </ul>
+      </div>
+      <div class="scroll-seal">対</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 7. PROBLEMS -->
+  <div class="slide slide-content" data-index="7">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-left">問</div>
+      <div class="slide-number">Chapter VII</div>
+      <h2 class="slide-heading">Problems</h2>
+      <div class="slide-heading-jp">問題</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        The central problem is the <strong>dangerous miscommunication between cultures</strong>, where a single gesture or word can lead to violence or death. The novel explores the fatal consequences of cross-cultural encounters.
+      </div>
+      <div class="scroll-seal">問</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 8. THEME -->
+  <div class="slide slide-content" data-index="8">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-right">道</div>
+      <div class="slide-number">Chapter VIII</div>
+      <h2 class="slide-heading">Theme</h2>
+      <div class="slide-heading-jp">テーマ</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        The <strong>transformative power of cultural understanding</strong> and the necessity of patience in achieving one's goals.
+        <div class="highlight-box">
+          True strength comes not from domination, but from adapting to and respecting a world different from one's own.
+        </div>
+      </div>
+      <div class="scroll-seal">道</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 9. TITLE -->
+  <div class="slide slide-content" data-index="9">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-left">題</div>
+      <div class="slide-number">Chapter IX</div>
+      <h2 class="slide-heading">Title</h2>
+      <div class="slide-heading-jp">題名</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        <strong>"Shogun"</strong> means "supreme military commander." The title names not a hero but the <strong>prize</strong> of the entire story. The dying Taiko has left a child Heir and a Council of Regents — whoever becomes Shogun will rule all of Japan.
+      </div>
+      <div class="scroll-seal">題</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 10. CONCLUSION -->
+  <div class="slide slide-content" data-index="10">
+    <div class="scroll-card">
+      <div class="roller roller-top"></div>
+      <div class="geisha-deco geisha-deco-right">終</div>
+      <div class="slide-number">Chapter X</div>
+      <h2 class="slide-heading">Conclusion</h2>
+      <div class="slide-heading-jp">結論</div>
+      <div class="heading-line"></div>
+      <div class="slide-text">
+        <em>Shogun</em> is a masterpiece that masterfully balances <strong>high-stakes political intrigue</strong> with deep character development. Clavell's language is rich and memorable — a towering achievement of historical fiction.
+      </div>
+      <div class="scroll-seal">終</div>
+      <div class="roller roller-bottom"></div>
+    </div>
+  </div>
+
+  <!-- 11. VIDEO -->
+  <div class="slide slide-video" data-index="11">
+    <div class="video-wrapper">
+      <h2>Trailer</h2>
+      <div class="jp-sub">予告編</div>
+      <div class="video-container">
+        <video id="trailerVideo" controls preload="metadata">
+          <source src="S1.mp4" type="video/mp4">
+        </video>
+        <div class="video-placeholder" id="videoPlaceholder">
+          <div class="play-icon" id="playBtn">▶</div>
+          <span>S1.mp4</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav-controls">
+  <button class="nav-btn" id="prevBtn">◀</button>
+  <div class="slide-counter"><span id="currentNum">01</span> / <span id="totalNum">12</span></div>
+  <button class="nav-btn" id="nextBtn">▶</button>
+</div>
+
+<script>
+(function() {
+  var slides = document.querySelectorAll('.slide');
+  var totalSlides = slides.length;
+  var currentIndex = 0;
+  var isAnimating = false;
+
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var currentNum = document.getElementById('currentNum');
+  var totalNum = document.getElementById('totalNum');
+  var progressBar = document.getElementById('progressBar');
+  var menuBtn = document.getElementById('menuBtn');
+  var menuOverlay = document.getElementById('menuOverlay');
+  var menuPanel = document.getElementById('menuPanel');
+  var menuList = document.getElementById('menuList');
+  var playBtn = document.getElementById('playBtn');
+  var videoPlaceholder = document.getElementById('videoPlaceholder');
+  var trailerVideo = document.getElementById('trailerVideo');
+
+  totalNum.textContent = String(totalSlides).padStart(2, '0');
+
+  function updateSlide(newIndex, direction) {
+    if (isAnimating || newIndex === currentIndex || newIndex < 0 || newIndex >= totalSlides) return;
+    isAnimating = true;
+
+    var currentSlide = slides[currentIndex];
+    var nextSlide = slides[newIndex];
+
+    currentSlide.classList.remove('active');
+    currentSlide.style.opacity = '0';
+    currentSlide.style.transform = direction > 0 ? 'translateX(-50px) scale(0.97)' : 'translateX(50px) scale(0.97)';
+
+    nextSlide.style.opacity = '0';
+    nextSlide.style.transform = direction > 0 ? 'translateX(50px) scale(0.97)' : 'translateX(-50px) scale(0.97)';
+
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        nextSlide.classList.add('active');
+        nextSlide.style.opacity = '';
+        nextSlide.style.transform = '';
+      });
+    });
+
+    setTimeout(function() {
+      currentSlide.style.transform = '';
+      isAnimating = false;
+    }, 700);
+
+    currentIndex = newIndex;
+    updateUI();
+  }
+
+  function goToSlide(index) {
+    var direction = index > currentIndex ? 1 : -1;
+    updateSlide(index, direction);
+    closeMenu();
+  }
+
+  function updateUI() {
+    currentNum.textContent = String(currentIndex + 1).padStart(2, '0');
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.disabled = currentIndex === totalSlides - 1;
+    progressBar.style.width = ((currentIndex + 1) / totalSlides * 100) + '%';
+
+    var links = menuList.querySelectorAll('a');
+    for (var i = 0; i < links.length; i++) {
+      links[i].classList.remove('active-link');
+      if (parseInt(links[i].dataset.slide) === currentIndex) {
+        links[i].classList.add('active-link');
+      }
+    }
+  }
+
+  function nextSlide() {
+    if (currentIndex < totalSlides - 1) updateSlide(currentIndex + 1, 1);
+  }
+
+  function prevSlide() {
+    if (currentIndex > 0) updateSlide(currentIndex - 1, -1);
+  }
+
+  nextBtn.addEventListener('click', nextSlide);
+  prevBtn.addEventListener('click', prevSlide);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault();
+      nextSlide();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      prevSlide();
+    } else if (e.key === 'Escape') {
+      closeMenu();
+    }
+  });
+
+  var touchStartX = 0;
+  var touchStartY = 0;
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx < 0) nextSlide();
+      else prevSlide();
+    }
+  }, { passive: true });
+
+  function openMenu() {
+    menuBtn.classList.add('open');
+    menuOverlay.classList.add('open');
+    menuPanel.classList.add('open');
+  }
+
+  function closeMenu() {
+    menuBtn.classList.remove('open');
+    menuOverlay.classList.remove('open');
+    menuPanel.classList.remove('open');
+  }
+
+  menuBtn.addEventListener('click', function() {
+    if (menuPanel.classList.contains('open')) closeMenu();
+    else openMenu();
+  });
+
+  menuOverlay.addEventListener('click', closeMenu);
+
+  var menuLinks = menuList.querySelectorAll('a');
+  for (var i = 0; i < menuLinks.length; i++) {
+    menuLinks[i].addEventListener('click', function(e) {
+      e.preventDefault();
+      goToSlide(parseInt(this.dataset.slide));
+    });
+  }
+
+  playBtn.addEventListener('click', function() {
+    videoPlaceholder.style.display = 'none';
+    trailerVideo.style.display = 'block';
+    trailerVideo.play().catch(function() {});
+  });
+
+  updateUI();
+})();
+</script>
+
+</body>
+</html>
